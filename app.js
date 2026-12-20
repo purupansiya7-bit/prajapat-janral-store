@@ -1,0 +1,61 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, where, addDoc, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig), db = getFirestore(app);
+const STORE_PHONE = "919950902350";
+const $ = s => document.querySelector(s);
+let products = [], categories = [], cart = [], selectedCategory = "all", selectedProduct = null;
+const money = n => "₹" + Number(n||0).toLocaleString("en-IN");
+const safe = s => String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function loadCatalog(){
+  try{
+    const [ps,cs] = await Promise.all([getDocs(collection(db,"products")),getDocs(collection(db,"categories"))]);
+    products = ps.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.visible!==false && p.active!==false && Number(p.stock||0)>0);
+    categories = cs.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.visible!==false);
+    renderCategories(); renderProducts();
+  }catch(e){$("#products").innerHTML='<p class="muted">सामान अभी लोड नहीं हो पाया। वेबसाइट की Firebase सेटिंग पूरी होने के बाद सामान दिखेगा।</p>';console.error(e)}
+}
+function renderCategories(){
+  $("#categories").innerHTML = `<button class="chip ${selectedCategory==="all"?"active":""}" data-cat="all">सभी</button>`+
+    categories.map(c=>`<button class="chip ${selectedCategory===c.id?"active":""}" data-cat="${c.id}">${safe(c.name)}</button>`).join("");
+  $("#categories").querySelectorAll("button").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.cat;renderCategories();renderProducts()});
+}
+function renderProducts(){
+  const list=products.filter(p=>selectedCategory==="all"||p.categoryId===selectedCategory);
+  $("#product-heading").textContent=selectedCategory==="all"?"सभी सामान":(categories.find(c=>c.id===selectedCategory)?.name||"सामान");
+  $("#item-count").textContent=list.length+" सामान";
+  $("#products").innerHTML=list.length?list.map(p=>`<article class="product" data-id="${p.id}"><img src="${safe(p.photo||"")}" alt="${safe(p.name)}" onerror="this.style.visibility='hidden'"><div class="product-info"><h3>${safe(p.name)}</h3><p>${money(Math.min(...(p.packs||[]).map(x=>Number(x.price)||0))) } से शुरू</p></div></article>`).join(""):'<p class="muted">इस कैटेगरी में अभी सामान उपलब्ध नहीं है।</p>';
+  $("#products").querySelectorAll(".product").forEach(el=>el.onclick=()=>openProduct(el.dataset.id));
+}
+function openProduct(id){
+  selectedProduct=products.find(p=>p.id===id); if(!selectedProduct)return;
+  $("#detail-image").src=selectedProduct.photo||"";$("#detail-name").textContent=selectedProduct.name;
+  $("#detail-desc").textContent=selectedProduct.description||"";
+  $("#pack-options").innerHTML=(selectedProduct.packs||[]).map((pk,i)=>`<div class="pack"><div><b>${safe(pk.label)}</b><div>${money(pk.price)}</div></div><button data-pack="${i}">टोकरी में जोड़ें</button></div>`).join("");
+  $("#pack-options").querySelectorAll("button").forEach(b=>b.onclick=()=>{const pk=selectedProduct.packs[Number(b.dataset.pack)];addCart(selectedProduct,pk);$("#product-dialog").close()});
+  $("#product-dialog").showModal();
+}
+function addCart(p,pk){const key=p.id+"_"+pk.label;const found=cart.find(x=>x.key===key);if(found)found.qty++;else cart.push({key,productId:p.id,name:p.name,photo:p.photo||"",pack:pk.label,price:Number(pk.price),qty:1});renderCart()}
+function renderCart(){
+  $("#cart-items").innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-row"><div><b>${safe(x.name)}</b><small>${safe(x.pack)} · ${money(x.price)} × ${x.qty}</small></div><div class="qty"><button data-i="${i}" data-d="-1">−</button><b>${x.qty}</b><button data-i="${i}" data-d="1">+</button></div></div>`).join(""):'<p class="muted">अभी टोकरी खाली है।</p>';
+  $("#cart-items").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=cart[+b.dataset.i];x.qty+=+b.dataset.d;if(x.qty<=0)cart.splice(+b.dataset.i,1);renderCart()});
+  const sub=cart.reduce((s,x)=>s+x.price*x.qty,0);$("#subtotal").textContent=money(sub);
+  const fee=$("#fulfillment")?.value==="pickup"?0:(cart.length?20:0);$("#delivery-fee").textContent=money(fee);$("#grand-total").textContent=money(sub+fee);$("#checkout-btn").disabled=!cart.length;
+}
+$("#checkout-btn").onclick=()=>$("#checkout-dialog").showModal();
+$("#fulfillment").onchange=()=>{$("#address-wrap").style.display=$("#fulfillment").value==="delivery"?"block":"none";$("#address").required=$("#fulfillment").value==="delivery";renderCart()};
+$("#fulfillment").dispatchEvent(new Event("change"));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
+$("#checkout-form").onsubmit=async e=>{
+  e.preventDefault();if(!cart.length)return;
+  const f=new FormData(e.currentTarget), fulfillment=f.get("fulfillment"), sub=cart.reduce((s,x)=>s+x.price*x.qty,0), fee=fulfillment==="delivery"?20:0;
+  const order={customerName:f.get("name"),phone:f.get("phone"),fulfillment,address:fulfillment==="delivery"?f.get("address"):"दुकान से पिकअप",items:cart.map(x=>({...x})),subtotal:sub,deliveryFee:fee,total:sub+fee,payment:"Cash",status:"Pending",createdAt:new Date().toISOString()};
+  const lines=order.items.map(x=>`• ${x.name} (${x.pack}) × ${x.qty} = ${money(x.price*x.qty)}`).join("\n");
+  const msg=`नमस्ते Prajapat Janral Store,\nमुझे यह ऑर्डर करना है:\n${lines}\nसामान: ${money(sub)}\nडिलीवरी: ${money(fee)}\nकुल: ${money(sub+fee)}\nनाम: ${order.customerName}\nमोबाइल: ${order.phone}\nतरीका: ${fulfillment==="delivery"?"होम डिलीवरी":"दुकान से पिकअप"}\nपता: ${order.address}\nभुगतान: Cash\nकृपया ऑर्डर की पुष्टि करें।`;
+  try{await addDoc(collection(db,"orders"),order)}catch(err){console.error("Order save failed",err)}
+  window.open(`https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(msg)}`,"_blank");
+  cart=[];renderCart();$("#checkout-dialog").close();e.currentTarget.reset();$("#fulfillment").dispatchEvent(new Event("change"));
+};
+loadCatalog();
