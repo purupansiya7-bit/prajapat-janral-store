@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prajapat Janral Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">P</span><div><h1>Prajapat Janral Store</h1><small>पिपली चौक, करवासर, चूरू, राजस्थान</small></div></div>
+  <a class="call" href="tel:9950902350">कॉल करें</a>
+</header>
+<main>
+  <section class="intro"><div><p class="eyebrow">आपकी अपनी दुकान</p><h2>जरूरत का हर सामान, एक जगह</h2><p>सुबह 7:00 बजे से रात 8:00 बजे तक</p></div><a class="wa" href="https://wa.me/919950902350" target="_blank" rel="noopener">WhatsApp</a></section>
+  <section class="shop-layout">
+    <div class="catalog">
+      <h2>सामान की कैटेगरी</h2><div id="categories" class="chips"></div>
+      <div class="section-head"><h2 id="product-heading">सभी सामान</h2><span id="item-count"></span></div>
+      <div id="products" class="products"><p class="muted">सामान लोड हो रहा है...</p></div>
+    </div>
+    <aside class="cart-panel">
+      <h2>आपकी टोकरी</h2><div id="cart-items"><p class="muted">अभी टोकरी खाली है।</p></div>
+      <div class="totals"><div><span>सामान का कुल</span><b id="subtotal">₹0</b></div><div><span>डिलीवरी शुल्क</span><b id="delivery-fee">₹0</b></div><div class="grand"><span>कुल राशि</span><b id="grand-total">₹0</b></div></div>
+      <button id="checkout-btn" class="primary" disabled>ऑर्डर करें</button>
+      <p class="tiny">भुगतान: केवल कैश। होम डिलीवरी ₹20, दुकान से पिकअप ₹0।</p>
+    </aside>
+  </section>
+</main>
+<footer><p>संपर्क: <a href="tel:9950902350">9950902350</a> · <a href="https://wa.me/919950902350" target="_blank" rel="noopener">WhatsApp</a></p><p>© Prajapat Janral Store</p><a href="admin.html">Admin Login</a></footer>
+
+<dialog id="product-dialog"><div class="dialog-inner"><button class="close" data-close="product-dialog">×</button><img id="detail-image" alt=""><h2 id="detail-name"></h2><p id="detail-desc"></p><div id="pack-options"></div></div></dialog>
+<dialog id="checkout-dialog"><form id="checkout-form" class="dialog-inner">
+  <button type="button" class="close" data-close="checkout-dialog">×</button><h2>ऑर्डर की जानकारी</h2>
+  <label>आपका नाम<input name="name" required maxlength="80"></label>
+  <label>मोबाइल नंबर<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का नंबर"></label>
+  <label>ऑर्डर कैसे लेना चाहते हैं?<select name="fulfillment" id="fulfillment"><option value="delivery">होम डिलीवरी (₹20)</option><option value="pickup">दुकान से पिकअप (₹0)</option></select></label>
+  <label id="address-wrap">पूरा पता<input name="address" id="address" maxlength="250" placeholder="गली / मोहल्ला / पहचान"></label>
+  <p class="tiny">ऑर्डर WhatsApp पर भेजा जाएगा। दुकान की पुष्टि के बाद ही ऑर्डर पक्का होगा।</p>
+  <button class="primary" type="submit">WhatsApp पर ऑर्डर भेजें</button>
+</form></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
