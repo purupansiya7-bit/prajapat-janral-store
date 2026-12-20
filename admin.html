@@ -1,0 +1,8 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin - Prajapat Janral Store</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="topbar"><div class="brand"><span class="brand-mark">P</span><div><h1>Admin Panel</h1><small>Prajapat Janral Store</small></div></div><a href="index.html">ग्राहक वेबसाइट</a></header>
+<main class="admin-wrap">
+<section id="login-card" class="admin-card"><h2>Admin Login</h2><form id="login-form"><label>Email<input type="email" name="email" required></label><label>Password<input type="password" name="password" required></label><button class="primary">Login करें</button></form><button id="forgot" class="secondary" style="margin-top:10px">Forgot Password</button><p id="login-msg" class="tiny"></p></section>
+<div id="dashboard" hidden>
+<div class="admin-card"><div class="section-head"><h2>Admin Dashboard</h2><button id="logout" class="secondary">Logout</button></div><p id="admin-email"></p><div class="admin-actions"><button class="secondary" data-tab="orders">ऑर्डर</button><button class="secondary" data-tab="products">सामान</button><button class="secondary" data-tab="categories">कैटेगरी</button><button class="secondary" data-tab="reports">रिपोर्ट</button></div></div>
+<section id="admin-content" class="admin-card">लोड हो रहा है...</section>
+</div></main><script type="module" src="admin.js"></script></body></html>
