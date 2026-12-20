@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+    match /orders/{id} {
+      allow create: if true;
+      allow read, update, delete: if signedIn();
+    }
+  }
+}
