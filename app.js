@@ -81,4 +81,8 @@ $("#checkout-form").onsubmit=async e=>{
   window.open(`https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(msg)}`,"_blank");
   cart=[];renderCart();$("#checkout-dialog").close();e.currentTarget.reset();$("#fulfillment").dispatchEvent(new Event("change"));
 };
+$("#search-input").addEventListener("input", e=>{
+  searchTerm=e.target.value.trim();
+  renderProducts();
+});
 loadCatalog();
