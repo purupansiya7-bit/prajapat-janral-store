@@ -40,3 +40,40 @@
   color: #8995a3;
   font-size: 14px;
 }
+.search-box {
+  width: 100%;
+  margin: 18px 0 22px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  height: 56px;
+  padding: 0 18px 0 48px;
+  border: 2px solid #e1e8f0;
+  border-radius: 18px;
+  background: #fff;
+  color: #173b63;
+  font-size: 16px;
+  box-shadow: 0 5px 18px rgba(20,65,110,.09);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.search-box::before {
+  content: "🔍";
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  font-size: 21px;
+}
+
+.search-box input:focus {
+  border-color: #1763a6;
+  box-shadow: 0 5px 20px rgba(23,99,166,.18);
+}
+
+.search-box input::placeholder {
+  color: #8995a3;
+  font-size: 14px;
+}
