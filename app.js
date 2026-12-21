@@ -5,7 +5,7 @@ import { firebaseConfig } from "./firebase-config.js";
 const app = initializeApp(firebaseConfig), db = getFirestore(app);
 const STORE_PHONE = "919950902350";
 const $ = s => document.querySelector(s);
-let products = [], categories = [], cart = [], selectedCategory = "all", selectedProduct = null;
+let products = [], categories = [], cart = [], selectedCategory = "all", selectedProduct = null, searchTerm = "";
 const money = n => "₹" + Number(n||0).toLocaleString("en-IN");
 const safe = s => String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
