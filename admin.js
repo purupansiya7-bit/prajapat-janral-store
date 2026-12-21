@@ -22,12 +22,24 @@ $("#forgot").onclick=async()=>{
 
 $("#logout").onclick=()=>signOut(auth);
 
+
 onAuthStateChanged(auth,u=>{
- const ok=!!u;
+ const ADMIN_UID="bBLwXdOrF6ZKlZTee6au2lwzrZQ2";
+ const ok=!!u && u.uid===ADMIN_UID;
+
  $("#login-card").hidden=ok;
  $("#dashboard").hidden=!ok;
- if(ok){$("#admin-email").textContent=u.email;showTab("orders")}
+
+ if(ok){
+   $("#admin-email").textContent=u.email;
+   showTab("orders");
+ }
+ else if(u){
+   alert("आपको Admin Panel की अनुमति नहीं है।");
+   signOut(auth);
+ }
 });
+
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 
