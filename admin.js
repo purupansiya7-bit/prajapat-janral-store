@@ -189,35 +189,49 @@ async function showTab(tab){
  }
 
  if(tab==="categories"){
-  const cs=await getDocs(collection(db,"categories"));
-  root.innerHTML=`
-   <h2>कैटेगरी जोड़ें</h2>
-   <form id="add-category">
-    <label>कैटेगरी का नाम<input name="name" required></label>
-    <button class="primary">कैटेगरी जोड़ें</button>
-   </form>
-   <h2>कैटेगरी सूची</h2>`+
-   cs.docs.map(d=>`
-    <div class="cart-row">
-     <b>${esc(d.data().name)}</b>
-     <button class="danger" data-del="${d.id}">Delete</button>
-    </div>`).join("");
+const cs=await getDocs(collection(db,"categories"));
 
-  $("#add-category").onsubmit=async e=>{
-   e.preventDefault();
-   await addDoc(collection(db,"categories"),{
-    name:new FormData(e.currentTarget).get("name"),visible:true
-   });
-   showTab("categories");
-  };
+root.innerHTML=`<h2>कैटेगरी जोड़ें</h2>
+<form id="add-category">
+<label>कैटेगरी का नाम<input name="name" required></label>
+<button class="primary">कैटेगरी जोड़ें</button>
+</form>
+<h2>कैटेगरी सूची</h2>`+
+cs.docs.map(d=>`
+<div class="cart-row">
+<b>${esc(d.data().name)}</b>
+<div class="admin-actions">
+<button class="secondary" data-edit="${d.id}">Edit</button>
+<button class="danger" data-del="${d.id}">Delete</button>
+</div>
+</div>`).join("");
 
-  root.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
-   if(confirm("कैटेगरी हटाएँ?")){
-    await deleteDoc(doc(db,"categories",b.dataset.del));
-    showTab("categories");
-   }
-  });
- }
+$("#add-category").onsubmit=async e=>{
+e.preventDefault();
+await addDoc(collection(db,"categories"),{
+name:new FormData(e.currentTarget).get("name"),
+visible:true
+});
+showTab("categories");
+};
+
+root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=async()=>{
+const id=b.dataset.edit;
+const old=cs.docs.find(d=>d.id===id).data().name;
+const name=prompt("नई कैटेगरी का नाम लिखें:",old);
+if(name && name.trim()){
+await updateDoc(doc(db,"categories",id),{name:name.trim()});
+showTab("categories");
+}
+});
+
+root.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+if(confirm("कैटेगरी हटाएँ?")){
+await deleteDoc(doc(db,"categories",b.dataset.del));
+showTab("categories");
+}
+});
+}
 
  if(tab==="reports"){
   const snap=await getDocs(collection(db,"orders"));
