@@ -22,13 +22,36 @@ function renderCategories(){
     categories.map(c=>`<button class="chip ${selectedCategory===c.id?"active":""}" data-cat="${c.id}">${safe(c.name)}</button>`).join("");
   $("#categories").querySelectorAll("button").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.cat;renderCategories();renderProducts()});
 }
+
 function renderProducts(){
-  const list=products.filter(p=>selectedCategory==="all"||p.categoryId===selectedCategory);
-  $("#product-heading").textContent=selectedCategory==="all"?"सभी सामान":(categories.find(c=>c.id===selectedCategory)?.name||"सामान");
+  const list=products.filter(p=>
+    (selectedCategory==="all"||p.categoryId===selectedCategory) &&
+    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  $("#product-heading").textContent=searchTerm
+    ? "खोज के परिणाम"
+    : selectedCategory==="all"
+      ? "सभी सामान"
+      : (categories.find(c=>c.id===selectedCategory)?.name||"सामान");
+
   $("#item-count").textContent=list.length+" सामान";
-  $("#products").innerHTML=list.length?list.map(p=>`<article class="product" data-id="${p.id}"><img src="${safe(p.photo||"")}" alt="${safe(p.name)}" onerror="this.style.visibility='hidden'"><div class="product-info"><h3>${safe(p.name)}</h3><p>${money(Math.min(...(p.packs||[]).map(x=>Number(x.price)||0))) } से शुरू</p></div></article>`).join(""):'<p class="muted">इस कैटेगरी में अभी सामान उपलब्ध नहीं है।</p>';
-  $("#products").querySelectorAll(".product").forEach(el=>el.onclick=()=>openProduct(el.dataset.id));
+
+  $("#products").innerHTML=list.length
+    ? list.map(p=>`<article class="product" data-id="${p.id}">
+        <img src="${safe(p.photo||"")}" alt="${safe(p.name)}" onerror="this.style.visibility='hidden'">
+        <div class="product-info">
+          <h3>${safe(p.name)}</h3>
+          <p>${money(Math.min(...(p.packs||[]).map(x=>Number(x.price)||0)))} से शुरू</p>
+        </div>
+      </article>`).join("")
+    : '<p class="muted">आपकी खोज से कोई सामान नहीं मिला।</p>';
+
+  $("#products").querySelectorAll(".product").forEach(el=>
+    el.onclick=()=>openProduct(el.dataset.id)
+  );
 }
+
 function openProduct(id){
   selectedProduct=products.find(p=>p.id===id); if(!selectedProduct)return;
   $("#detail-image").src=selectedProduct.photo||"";$("#detail-name").textContent=selectedProduct.name;
