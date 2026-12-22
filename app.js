@@ -8,7 +8,47 @@ const $ = s => document.querySelector(s);
 let products = [], categories = [], cart = [], selectedCategory = "all", selectedProduct = null, searchTerm = "";
 const money = n => "₹" + Number(n||0).toLocaleString("en-IN");
 const safe = s => String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normalize = s =>
+  String(s || "").toLowerCase().replace(/[\s\-_.\/,()]+/g, "");
 
+function editDistance(a, b) {
+  const dp = Array.from({length: b.length + 1}, (_, i) => i);
+
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+
+    for (let j = 1; j <= b.length; j++) {
+      const old = dp[j];
+      dp[j] = Math.min(
+        dp[j] + 1,
+        dp[j - 1] + 1,
+        prev + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+      prev = old;
+    }
+  }
+
+  return dp[b.length];
+}
+
+function matchesSearch(name, query) {
+  const n = normalize(name);
+  const q = normalize(query);
+
+  if (!q || n.includes(q)) return true;
+  if (q.length < 4) return false;
+
+  const words = String(name || "")
+    .toLowerCase()
+    .split(/\s+/)
+    .map(normalize)
+    .filter(Boolean);
+
+  return words.some(word =>
+    editDistance(word, q) <= Math.max(1, Math.floor(q.length * 0.2))
+  );
+}
 async function loadCatalog(){
   try{
     const [ps,cs] = await Promise.all([getDocs(collection(db,"products")),getDocs(collection(db,"categories"))]);
