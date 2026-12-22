@@ -66,7 +66,7 @@ function renderCategories(){
 function renderProducts(){
   const list=products.filter(p=>
     (selectedCategory==="all"||p.categoryId===selectedCategory) &&
-    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    matchesSearch(p.name, searchTerm)
   );
 
   $("#product-heading").textContent=searchTerm
