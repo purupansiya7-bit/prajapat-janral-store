@@ -77,3 +77,21 @@
   color: #8995a3;
   font-size: 14px;
 }
+@media(max-width:760px){
+  .cart-panel{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    width:100%;
+    max-height:45vh;
+    overflow-y:auto;
+    z-index:1000;
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -5px 20px #0002;
+  }
+
+  body{
+    padding-bottom:180px;
+  }
+}
