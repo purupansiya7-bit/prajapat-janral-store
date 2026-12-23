@@ -125,4 +125,20 @@ $("#search-input").addEventListener("input", e=>{
   searchTerm=e.target.value.trim();
   renderProducts();
 });
+let adminTapCount = 0;
+let adminTapTimer;
+
+$("#admin-secret").addEventListener("click", () => {
+  adminTapCount++;
+
+  if (adminTapCount === 2) {
+    clearTimeout(adminTapTimer);
+    adminTapCount = 0;
+    window.location.href = "admin.html";
+  } else {
+    adminTapTimer = setTimeout(() => {
+      adminTapCount = 0;
+    }, 600);
+  }
+});
 loadCatalog();
