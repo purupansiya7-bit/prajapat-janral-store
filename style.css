@@ -110,3 +110,47 @@ top:auto !important;
     padding-bottom:120px;
   }
 }
+
+.trust-section {
+  background: #ffffff;
+  margin: 25px 0;
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid #e5ebf3;
+  box-shadow: 0 4px 15px #0000000a;
+}
+
+.trust-section h2 {
+  color: #174b83;
+  font-size: 20px;
+  margin: 18px 0 12px;
+  border-bottom: 2px solid #e8eef5;
+  padding-bottom: 10px;
+}
+
+.trust-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.trust-section li {
+  background: #f5f8fc;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  color: #333;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .trust-section {
+    padding: 15px;
+    margin: 18px 0;
+  }
+
+  .trust-section h2 {
+    font-size: 18px;
+  }
+}
