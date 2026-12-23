@@ -5,6 +5,7 @@ import {getFirestore,collection,getDocs,addDoc,doc,updateDoc,deleteDoc} from "ht
 import {firebaseConfig} from "./firebase-config.js";
 
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s),money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+await setPersistence(auth,browserSessionPersistence);
 
 $("#login-form").onsubmit=async e=>{
  e.preventDefault();
