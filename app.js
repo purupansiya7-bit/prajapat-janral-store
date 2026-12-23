@@ -141,4 +141,20 @@ $("#admin-secret").addEventListener("click", () => {
     }, 600);
   }
 });
+let welcomePlayed = false;
+
+document.addEventListener("click", function() {
+  if (welcomePlayed) return;
+  welcomePlayed = true;
+
+  const msg = new SpeechSynthesisUtterance(
+    "प्रजापत जनरल स्टोर में आपका हार्दिक स्वागत है। आपको जो वस्तु चाहिए वो आप यहां से ले सकते है।"
+  );
+
+  msg.lang = "hi-IN";
+  msg.rate = 0.9;
+  msg.pitch = 1;
+
+  window.speechSynthesis.speak(msg);
+}, { once: true });
 loadCatalog();
