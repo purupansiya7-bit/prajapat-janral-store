@@ -116,7 +116,7 @@ $("#checkout-form").onsubmit=async e=>{
   const f=new FormData(e.currentTarget), fulfillment=f.get("fulfillment"), sub=cart.reduce((s,x)=>s+x.price*x.qty,0), fee=fulfillment==="delivery"?20:0;
   const payment = f.get("payment") || "Cash";
 const order={customerName:f.get("name"),phone:f.get("phone"),fulfillment,address:fulfillment==="delivery"?f.get("address"):"दुकान से पिकअप",items:cart.map(x=>({...x})),subtotal:sub,deliveryFee:fee,total:sub+fee,payment:payment,status:"Pending",createdAt:new Date().toISOString()};  const lines=order.items.map(x=>`• ${x.name} (${x.pack}) × ${x.qty} = ${money(x.price*x.qty)}`).join("\n");
-  const msg=`नमस्ते Prajapat Janral Store,\nमुझे यह ऑर्डर करना है:\n${lines}\nसामान: ${money(sub)}\nडिलीवरी: ${money(fee)}\nकुल: ${money(sub+fee)}\nनाम: ${order.customerName}\nमोबाइल: ${order.phone}\nतरीका: ${fulfillment==="delivery"?"होम डिलीवरी":"दुकान से पिकअप"}\nपता: ${order.address}\nभुगतान: Cash\nकृपया ऑर्डर की पुष्टि करें।`;
+  const msg=`नमस्ते Prajapat Janral Store,\nमुझे यह ऑर्डर करना है:\n${lines}\nसामान: ${money(sub)}\nडिलीवरी: ${money(fee)}\nकुल: ${money(sub+fee)}\nनाम: ${order.customerName}\nमोबाइल: ${order.phone}\nतरीका: ${fulfillment==="delivery"?"होम डिलीवरी":"दुकान से पिकअप"}\nपता: ${order.address}\nभुगतान: ${payment}\nकृपया ऑर्डर की पुष्टि करें।`;
   try{await addDoc(collection(db,"orders"),order)}catch(err){console.error("Order save failed",err)}
   window.open(`https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(msg)}`,"_blank");
   cart=[];renderCart();$("#checkout-dialog").close();e.currentTarget.reset();$("#fulfillment").dispatchEvent(new Event("change"));
