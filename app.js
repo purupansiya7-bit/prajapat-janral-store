@@ -4,6 +4,12 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig), db = getFirestore(app);
 const STORE_PHONE = "919950902350";
+const paymentSelect = document.querySelector("#payment-method");
+const upiBox = document.querySelector("#upi-payment-box");
+
+paymentSelect.addEventListener("change", () => {
+  upiBox.hidden = paymentSelect.value !== "UPI";
+});
 const $ = s => document.querySelector(s);
 let products = [], categories = [], cart = [], selectedCategory = "all", selectedProduct = null, searchTerm = "";
 const money = n => "₹" + Number(n||0).toLocaleString("en-IN");
