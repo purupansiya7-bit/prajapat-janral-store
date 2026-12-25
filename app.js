@@ -134,7 +134,7 @@ if (payment === "UPI") {
     height: 220
   });
 }
-  const msg=`नमस्ते Prajapat Janral Store,\nमुझे यह ऑर्डर करना है:\n${lines}\nसामान: ${money(sub)}\nडिलीवरी: ${money(fee)}\nकुल: ${money(sub+fee)}\nनाम: ${order.customerName}\nमोबाइल: ${order.phone}\nतरीका: ${fulfillment==="delivery"?"होम डिलीवरी":"दुकान से पिकअप"}\nपता: ${order.address}\nभुगतान: ${payment}\nकृपया ऑर्डर की पुष्टि करें।`;
+  const msg=`नमस्ते Prajapat Janral Store,\nमुझे यह ऑर्डर करना है:\n${lines}\nसामान: ${money(sub)}\nडिलीवरी: ${money(fee)}\nकुल: ${money(sub+fee)}\nनाम: ${order.customerName}\nमोबाइल: ${order.phone}\nतरीका: ${fulfillment==="delivery"?"होम डिलीवरी":"दुकान से पिकअप"}\nपता: ${order.address}\nभुगतान: ${payment}${payment === "UPI" ? "भुगतान करने के बाद कृपया Screenshot WhatsApp पर भेजें।" : ""}कृपया ऑर्डर की पुष्टि करें।`;
   try{await addDoc(collection(db,"orders"),order)}catch(err){console.error("Order save failed",err)}
 if (payment === "UPI") {
   upiBox.hidden = false;
