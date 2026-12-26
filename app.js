@@ -111,7 +111,7 @@ function renderCart(){
   $("#cart-items").innerHTML=cart.length?cart.map((x,i)=>`<div class="cart-row"><div><b>${safe(x.name)}</b><small>${safe(x.pack)} · ${money(x.price)} × ${x.qty}</small></div><div class="qty"><button data-i="${i}" data-d="-1">−</button><b>${x.qty}</b><button data-i="${i}" data-d="1">+</button></div></div>`).join(""):'<p class="muted">अभी टोकरी खाली है।</p>';
   $("#cart-items").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=cart[+b.dataset.i];x.qty+=+b.dataset.d;if(x.qty<=0)cart.splice(+b.dataset.i,1);renderCart()});
   const sub=cart.reduce((s,x)=>s+x.price*x.qty,0);$("#subtotal").textContent=money(sub);
-  const fee=$("#fulfillment")?.value==="pickup"?0:(cart.length?20:0);$("#delivery-fee").textContent=money(fee);$("#grand-total").textContent=money(sub+fee);$("#checkout-btn").disabled=!cart.length;
+  const fee= 0;$("#delivery-fee").textContent=money(fee);$("#grand-total").textContent=money(sub+fee);$("#checkout-btn").disabled=!cart.length;
 }
 $("#checkout-btn").onclick=()=>$("#checkout-dialog").showModal();
 $("#fulfillment").onchange=()=>{$("#address-wrap").style.display=$("#fulfillment").value==="delivery"?"block":"none";$("#address").required=$("#fulfillment").value==="delivery";renderCart()};
