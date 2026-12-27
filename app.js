@@ -119,7 +119,7 @@ $("#fulfillment").dispatchEvent(new Event("change"));
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).close());
 $("#checkout-form").onsubmit=async e=>{
   e.preventDefault();if(!cart.length)return;
-  const f=new FormData(e.currentTarget), fulfillment=f.get("fulfillment"), sub=cart.reduce((s,x)=>s+x.price*x.qty,0), fee=fulfillment==="delivery"?20:0;
+  const f=new FormData(e.currentTarget), fulfillment=f.get("fulfillment"), sub=cart.reduce((s,x)=>s+x.price*x.qty,0), fee= 0;
   const payment = f.get("payment") || "Cash";
 const order={customerName:f.get("name"),phone:f.get("phone"),fulfillment,address:fulfillment==="delivery"?f.get("address"):"दुकान से पिकअप",items:cart.map(x=>({...x})),subtotal:sub,deliveryFee:fee,total:sub+fee,payment:payment,status:"Pending",createdAt:new Date().toISOString()};  const lines=order.items.map(x=>`• ${x.name} (${x.pack}) × ${x.qty} = ${money(x.price*x.qty)}`).join("\n");
 if (payment === "UPI") {
