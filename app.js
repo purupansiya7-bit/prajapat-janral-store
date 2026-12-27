@@ -135,8 +135,14 @@ if (payment === "UPI") {
   });
 }
   const msg=`नमस्ते Prajapat Janral Store,\nमुझे यह ऑर्डर करना है:\n${lines}\nसामान: ${money(sub)}\nडिलीवरी: ${money(fee)}\nकुल: ${money(sub+fee)}\nनाम: ${order.customerName}\nमोबाइल: ${order.phone}\nतरीका: ${fulfillment==="delivery"?"होम डिलीवरी":"दुकान से पिकअप"}\nपता: ${order.address}\nभुगतान: ${payment}${payment === "UPI" ? "भुगतान करने के बाद कृपया Screenshot WhatsApp पर भेजें।" : ""}कृपया ऑर्डर की पुष्टि करें।`;
-  try{await addDoc(collection(db,"orders"),order)}catch(err){console.error("Order save failed",err)}
-if (payment === "UPI") {
+try {
+  await addDoc(collection(db,"orders"),order);
+  alert("ऑर्डर Firebase में सेव हो गया!");
+} catch(err) {
+  console.error("Order save failed",err);
+  alert("ऑर्डर सेव नहीं हुआ: " + err.message);
+}
+  if (payment === "UPI") {
   upiBox.hidden = false;
   document.querySelector("#upi-payment-box").scrollIntoView({ behavior: "smooth" });
   alert("QR कोड स्कैन करके भुगतान करें। भुगतान जाँचने के बाद दुकान ऑर्डर की पुष्टि करेगी।");
